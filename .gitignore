@@ -1,0 +1,32 @@
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Python cache
+__pycache__/
+*.py[cod]
+
+# Streamlit credentials
+.streamlit/secrets.toml
+
+# Environment variables
+.env
+.env.*
+!.env.example
+
+# IDE configuration
+.idea/
+
+# Temporary files
+*.log
+.DS_Store
+Thumbs.db
+
+# Local datasets
+data/*.csv
+data/*.xlsx
+
+# Generated outputs
+outputs/
