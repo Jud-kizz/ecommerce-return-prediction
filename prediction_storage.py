@@ -1,45 +1,27 @@
-
 import pandas as pd
 from sqlalchemy import text
 
 from db_connection import get_db_engine
 
 
-# --------------------------------------------------
-# 1. SAVE A NEW PREDICTION
-# --------------------------------------------------
+TABLE_NAME = "public.prediction_history_detailed"
+
 
 def save_prediction(record):
-
+    """Save one prediction and its input features to Neon PostgreSQL."""
     engine = get_db_engine()
 
-    query = text("""
-        INSERT INTO public.prediction_history (
-            quantity,
-            discount_pct,
-            unit_price_usd,
-            weight_kg,
-            payment_method,
-            currency,
-            product_category,
-            supplier_tier,
-            customer_region,
-            acquisition_channel,
-            return_probability,
+    query = text(f"""
+        INSERT INTO {TABLE_NAME} (
+            quantity, discount_pct, unit_price_usd, weight_kg,
+            payment_method, currency, product_category, supplier_tier,
+            customer_region, acquisition_channel, return_probability,
             predicted_outcome
         )
         VALUES (
-            :quantity,
-            :discount_pct,
-            :unit_price_usd,
-            :weight_kg,
-            :payment_method,
-            :currency,
-            :product_category,
-            :supplier_tier,
-            :customer_region,
-            :acquisition_channel,
-            :return_probability,
+            :quantity, :discount_pct, :unit_price_usd, :weight_kg,
+            :payment_method, :currency, :product_category, :supplier_tier,
+            :customer_region, :acquisition_channel, :return_probability,
             :predicted_outcome
         )
     """)
@@ -55,9 +37,7 @@ def save_prediction(record):
         "supplier_tier": record["Supplier Tier"],
         "customer_region": record["Customer Region"],
         "acquisition_channel": record["Acquisition Channel"],
-        "return_probability": (
-            float(record["Return Probability (%)"]) / 100
-        ),
+        "return_probability": float(record["Return Probability (%)"]) / 100,
         "predicted_outcome": record["Predicted Outcome"]
     }
 
@@ -65,15 +45,11 @@ def save_prediction(record):
         connection.execute(query, parameters)
 
 
-# --------------------------------------------------
-# 2. RETRIEVE ALL SAVED PREDICTIONS
-# --------------------------------------------------
-
 def get_prediction_history():
-
+    """Load saved predictions using the column names expected by the app."""
     engine = get_db_engine()
 
-    query = """
+    query = text(f"""
         SELECT
             prediction_id AS "Prediction ID",
             prediction_timestamp AS "Prediction Time",
@@ -89,30 +65,19 @@ def get_prediction_history():
             acquisition_channel AS "Acquisition Channel",
             return_probability * 100 AS "Return Probability (%)",
             predicted_outcome AS "Predicted Outcome"
-        FROM public.prediction_history
+        FROM {TABLE_NAME}
         ORDER BY prediction_timestamp DESC, prediction_id DESC
-    """
-
-    with engine.connect() as connection:
-        history_df = pd.read_sql(
-            text(query),
-            connection
-        )
-
-    return history_df
-
-
-# --------------------------------------------------
-# 3. DELETE ALL SAVED PREDICTIONS
-# --------------------------------------------------
-
-def clear_prediction_history():
-
-    engine = get_db_engine()
-
-    query = text("""
-        DELETE FROM public.prediction_history
     """)
 
+    with engine.connect() as connection:
+        return pd.read_sql(query, connection)
+
+
+def clear_prediction_history():
+    """Delete all saved predictions and return the number of deleted rows."""
+    engine = get_db_engine()
     with engine.begin() as connection:
-        connection.execute(query)
+        result = connection.execute(
+            text(f"DELETE FROM {TABLE_NAME}")
+        )
+    return result.rowcount

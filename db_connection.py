@@ -1,39 +1,31 @@
-
 import streamlit as st
 from sqlalchemy import create_engine, text
-from sqlalchemy.engine import URL
 
 
 @st.cache_resource
 def get_db_engine():
+    """Create and cache a secure connection to the hosted Neon database."""
+    database_url = st.secrets["DATABASE_URL"]
 
-    db_config = st.secrets["postgres"]
+    # Use Psycopg 3, installed through psycopg[binary].
+    if database_url.startswith("postgresql://"):
+        database_url = database_url.replace(
+            "postgresql://",
+            "postgresql+psycopg://",
+            1
+        )
 
-    connection_url = URL.create(
-        drivername="postgresql+psycopg2",
-        username=db_config["username"],
-        password=db_config["password"],
-        host=db_config["host"],
-        port=int(db_config["port"]),
-        database=db_config["database"]
+    return create_engine(
+        database_url,
+        pool_pre_ping=True,
+        connect_args={"sslmode": "require"}
     )
-
-    engine = create_engine(
-        connection_url,
-        pool_pre_ping=True
-    )
-
-    return engine
 
 
 def test_db_connection():
-
+    """Verify the connection and return the connected database name."""
     engine = get_db_engine()
-
     with engine.connect() as connection:
-
-        database_name = connection.execute(
+        return connection.execute(
             text("SELECT current_database();")
         ).scalar()
-
-    return database_name
