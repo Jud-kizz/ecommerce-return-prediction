@@ -22,6 +22,22 @@ A machine learning application that estimates the likelihood of an e-commerce or
 | Prediction storage | Neon PostgreSQL |
 | Status | Deployed; prediction submission and persistent history tested |
 
+## Application screenshots
+
+The screenshots below show the deployed Streamlit interface and its main features. The prediction history and analytics shown are example records created while testing the application; they are not model test-set results or confirmed customer return outcomes.
+
+### Order prediction interface
+
+![E-Commerce Return Prediction dashboard and order input form](screenshots/Screenshot%202026-12-17%20124304.png)
+
+### Prediction analytics
+
+![Prediction analytics showing outcome counts, probability distribution and payment-method breakdown](screenshots/Screenshot%202026-12-17%20124444.png)
+
+### Saved prediction history
+
+![Recorded prediction history with order inputs, estimated return probabilities and CSV export](screenshots/Screenshot%202026-12-17%20124512.png)
+
 ## Why this project?
 
 Product returns can create additional logistics work, affect inventory planning, reduce margins and increase customer-support workload. This project investigates whether information available about an order can help identify orders with a higher likelihood of being returned.
