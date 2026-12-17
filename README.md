@@ -38,6 +38,28 @@ The screenshots below show the deployed Streamlit interface and its main feature
 
 ![Recorded prediction history with order inputs, estimated return probabilities and CSV export](screenshots/Screenshot%202026-12-17%20124512.png)
 
+## Model evaluation and system architecture
+
+These visuals summarise the Random Forest's performance on the chronological test set and show the main components of the deployed application.
+
+### Confusion matrix
+
+![Random Forest confusion matrix](screenshots/confusion_matrix.png)
+
+The confusion matrix shows how the Random Forest classified completed and returned orders on the test set. It highlights both correctly identified returns and the substantial number of false positives.
+
+### ROC curve
+
+![Random Forest ROC curve](screenshots/roc_curve.png)
+
+The ROC curve evaluates the model's ability to distinguish returned from completed orders across classification thresholds. The test-set ROC-AUC was approximately 0.6519.
+
+### System architecture
+
+![E-commerce return prediction architecture](screenshots/project_architecture.png)
+
+The architecture diagram illustrates the model-development workflow and how the deployed Streamlit application uses the saved model and Neon PostgreSQL for prediction-history storage.
+
 ## Why this project?
 
 Product returns can create additional logistics work, affect inventory planning, reduce margins and increase customer-support workload. This project investigates whether information available about an order can help identify orders with a higher likelihood of being returned.
@@ -145,6 +167,11 @@ ecommerce-return-prediction/
 ├── models/
 │   ├── logistic_regression_model.pkl
 │   └── random_forest_model.pkl
+├── screenshots/
+│   ├── confusion_matrix.png
+│   ├── project_architecture.png
+│   ├── roc_curve.png
+│   └── application screenshots
 ├── app.py
 ├── backup_prediction_storage.py
 ├── database.py
@@ -159,8 +186,7 @@ ecommerce-return-prediction/
 ├── analyze_feature_importance.py
 ├── compare_model_thresholds.py
 ├── test_feature_ablation.py
-├── requirements.txt
-└── README.md
+└── requirements.txt
 ```
 
 Local data files, generated outputs, virtual environments and Streamlit secrets are excluded from version control.
@@ -183,7 +209,7 @@ python -m venv .venv
 Windows PowerShell:
 
 ```powershell
-.venv\Scripts\Activate.ps1
+.venv\\Scripts\\Activate.ps1
 ```
 
 ### 3. Install dependencies
